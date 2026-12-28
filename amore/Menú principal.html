@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menú principal</title>
+<meta name="claude:search" content="Portada interactiva con un menú de seis opciones, espacio para un título en imagen y un fondo de cinco imágenes animadas al estilo de una pantalla de carga de videojuego.">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#050504;--papel:#cfc6b0;--acento:#a3201a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--tinta);color:var(--papel);font-family:"Special Elite","Courier New",monospace;overflow:hidden}
+.fondo{filter:saturate(.45) sepia(.25) contrast(1.15) brightness(.65)}
+.fondo,.velo{position:fixed;inset:0;overflow:hidden}
+.foto{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;clip-path:inset(0 0 0 100%)}
+.foto.sale{opacity:1;clip-path:none;z-index:1;animation:zoom 8s linear both}
+.foto.activa{opacity:1;clip-path:inset(0);z-index:2;transition:clip-path .7s cubic-bezier(.7,0,.2,1);animation:zoom 8s linear both}
+.foto:nth-child(even){animation-name:paneo!important}
+@keyframes zoom{from{transform:scale(1.03)}to{transform:scale(1.16)}}
+@keyframes paneo{from{transform:scale(1.00) translateX(3%)}to{transform:scale(1.08) translateX(-3%)}}
+.velo{z-index:3;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.9) 100%),repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 4px);animation:luz 7s steps(1) infinite}
+@keyframes luz{0%,100%{background-color:transparent}91%,94%{background-color:rgba(0,0,0,.28)}92%{background-color:transparent}}
+header{position:relative;z-index:4;display:flex;justify-content:center;padding:18px 90px}
+.titulo{width:min(640px,100%);height:clamp(90px,24vh,220px);display:flex;align-items:center;justify-content:center}
+.titulo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.titulo span{font-size:clamp(1.6rem,6vw,3.5rem);font-weight:700;opacity:.8}
+@media(max-width:600px){header{padding:16px 16px 0}.titulo{height:clamp(90px,20vh,170px)}}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+nav{position:fixed;z-index:4;left:24px;top:calc(24px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;align-items:flex-start}
+nav a{font-size:clamp(1.3rem,3.6vh,2rem);padding:8px 0;min-height:44px;color:rgba(225,216,196,.55);text-shadow:0 2px 8px #000;transition:color .25s,letter-spacing .25s}
+nav a:hover,nav a:focus-visible{color:rgba(240,232,214,.95);letter-spacing:.08em}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a:focus-visible{outline:2px solid var(--acento);outline-offset:4px}
+[hidden]{display:none!important}
+.pantalla{position:fixed;inset:0;z-index:10;overflow:hidden;background:var(--tinta);animation:entra .8s both}
+@keyframes entra{from{opacity:0}}
+.imagen,.sombra,.destello{position:absolute;inset:0}
+.imagen{background-size:cover;background-position:center;animation:brillo 1.4s both}
+@keyframes brillo{0%{filter:brightness(.4)}35%{filter:brightness(1.7)}100%{filter:brightness(1)}}
+.destello{background:linear-gradient(110deg,transparent 42%,rgba(255,244,214,.35) 50%,transparent 58%);transform:translateX(-100%);animation:barrido 5s ease-in-out .5s infinite}
+@keyframes barrido{0%{transform:translateX(-100%)}30%,100%{transform:translateX(100%)}}
+.sombra{background:rgba(0,0,0,.55);animation:entra 2.5s 1s both}
+.texto{position:absolute;inset:40px 24px 90px;display:flex;overflow-y:auto;text-align:center}
+.texto p{margin:auto;max-width:34em;font-size:clamp(1.1rem,4.5vw,1.6rem);line-height:1.7;white-space:pre-line;text-shadow:0 2px 8px #000}
+.texto i{font-style:normal;visibility:hidden}
+.volver{position:absolute;left:20px;bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:2.6rem;line-height:1;padding:10px;animation:entra 1s both}
+.saltar{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:rgba(5,5,4,.72);border:1px solid rgba(207,198,176,.45);padding:10px 16px;min-height:44px;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;transition:background .2s,border-color .2s}
+.saltar:hover,.saltar:focus-visible{background:rgba(163,32,26,.85);border-color:var(--papel)}
+@media(prefers-reduced-motion:reduce){.velo,.pantalla,.imagen,.sombra,.volver,.saltar{animation:none}.destello{display:none}.foto,.foto.activa,.foto.sale{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="fondo" id="fondo" aria-hidden="true"></div>
+<div class="velo"></div>
+
+<header><h1 class="titulo" id="titulo"></h1></header>
+<nav id="menu" aria-label="Opciones"></nav>
+<main class="pantalla" id="pantalla" hidden>
+  <div class="imagen" id="imagen"></div><div class="destello"></div><div class="sombra"></div>
+  <div class="texto" id="texto"><p><span id="visto"></span><i id="resto"></i></p></div>
+  <button class="saltar" id="saltar" type="button" hidden>Saltar</button>
+  <a class="volver" id="volver" href="#inicio" aria-label="Volver al inicio" hidden>←</a>
+</main>
+
+<script>
+/* ===== EDITA AQUÍ ===== */
+const TITULO = "Titulo.png";   // imagen PNG sin fondo (data URI)
+const FONDOS = ["RE2.jpg", "RE4.webp", "RE7.jpg", "Chiikawa.webp", "Doom.webp"];   // tus 5 imágenes (data URI)
+const SEGUNDOS = 6;  // tiempo de cada imagen
+const OPCIONES = [
+  {
+    nombre: "Prólogo",
+    imagen: "imgcap/RE2.jpg",
+    texto: "Una comisaria \n tus gustos terminaron siendo tan lindos para mi como tu misma, siempre me entretuvo el tema de 'zombies', y ahora me encontre con mi novia viendome entrando a una comisaria llena de mounstritos con miles de ojos, puzzles que resolver con respuesta divina, y unos cuantos recursos porque probablemente me daba demasiado miedo para seguir explorando, duramos meses, y bueno, fueron meses tambien donde pude ver otro 'nosotros' dentro de la aventura, otra pareja en la que nos podiamos ver, aunque genuinamente si prefiero nuestro contexto en cuanto a como nos conocimos, me ayudaste a disfrutar de algo mas, me mostraste algo mas que me recuerda a ti, algo a lo que estare ligado y no soltare."
+  },
+  {
+    nombre: "Capítulo 1",
+    imagen: "imgcap/ADA.jpeg",
+    texto: "Tiempo \n Y no lo solte, quise proseguir, y como realmente queria y quiero seguir conociendo los gustos de mi novia junto a ella, decidi solo probar una version original, a la que mas dedique horas probablemente, curiosamente si es el primer juego de la saga que probe en una emulacion de la ps2, y lo que te dije entonces sigue vigente, te pienso en cada momento, incluso si no estas o no me dices nada respecto a ello, es un tipo de aventura que ya tengo ligada a ti, aparte vuelve a estar ese 'nosotros', te amo, y te amaria en cada situacion, adoro que formes parte de mi vida no solo con tu presencia, tu ya existes siempre en mi dia a dia."
+  },
+  {
+    nombre: "Capítulo 2",
+    imagen: "imgcap/ethan.webp", // deja vacío para usar el degradado de respaldo
+    texto: "Esposo \n Mi personaje favorito de la saga para no ser tan robon y robar tambien eso a mi novia, un esposo yendo por su esposa y siguiendo con su busqueda apesar de encontrarse en una casa de loquitos junto a un monton de cosas que no comprende, si tu novio quizas es un poco basico por comprar tanto esta historia y de verdad tenerle aprecio, pero quiero ser tu esposo, y deseo ser padre junto a ti, y una parte con quizas demasiadas esperanzas en mi te quiere decir siempre que haria lo mismo por ti, que te encontraria en una casita de locos, que te encontraria en una ciudad infestada, e incluso dentro una secta de un pueblo, no soy un soldado y no se si tendria la suerte de que mi patita se regenerara, pero si te buscaria siempre, en cada situacion y momento, no te soltaria nunca. \n por suerte no parece que estemos cerca a algo asi, pero yo sigo dandote mi vida, para que me tengas como tu esposo y acompañante por el resto de nuestras vidas, deseo ser tu principe, con su significado amoroso o de fabula, en nuestro mundo real o en el que sea <3"
+  },
+  {
+    nombre: "Capítulo 3",
+    imagen: "imgcap/Chiikawa.png",
+    texto: "Mmm... \n Mi ardillita voladora, aqui si te copie el personaje favorito que me dijiste, el conejo gloton, si comera igual que yo. Me afeccione tanto a estas creaturas que me puse mal cuando supe que si podian pasarles cosas malas o sentirse muy mal, pero que muestren sensibilidad tambien lo hace mas tierno, me recuerda lo dulce que siempre termina siendo mi novia, mi momonga, eres tan dulce, y me encantas asi, me gusta que puedas ser sensible, quiero tenerte calmadita entre mis brazos, mi novia no tiene que ser ruda, aunque ya vi la mujer fuerte que ha sido y sigue siendo con el tiempo, ella puede ser solo mi princesa, puede necesitar que la mime cada segundo, puede desear que la bese cada minuto, yo estoy feliz con la dulzura que demuestra ser mi novia con sus emociones saliendo a la luz."
+  },
+  {
+    nombre: "Capítulo 4",
+    imagen: "imgcap/Stark.webp",
+    texto: "Stark? \n Uno de los gustos que ya compartiamos, aunque yo soy un larper que no se veia una de marvel desde no way home, cuando te conoci por primera vez, y debo admitir que yo por el 2015 fui team cap. Es lindo que en este caso nuestros personajes favoritos sigan estando relacionados de una manera, y me alegra de verdad que haya vuelto de una manera u otra, aunque quizas ya no sea filantropo o playboy. Me senti muy feliz cuando dijiste que te habrias preocupado por mi al ver a Spider-Man, me alegra que mis gustos tambien lleguen hacia ti y poder acompañarte, quiero que me puedas tener siempre cerca amore mio, si te dedico el te amo 3 millones, 7 añitos despues, perdon corazon"
+  },
+  {
+    nombre: "Final",
+    imagen: "imgcap/Ron.webp",
+    texto: "Primera vez \n y tambien lo que ha seguido hasta ahora, fue un primer juego juntos, ayudandome y mostrandome que quizas debia encender portales, posteriormente tendria acendido portales sin nada explorado, pero se sigue aprendiendo, y me gusta que pueda ser contigo, no entendia nada, quizas todavia me falta bastante, pero me entretiene sabiendo que podremos divertirnos juntos en cualquier momento, este juego te ha acompañado mucho, quiero hacer igual, mi gran chica pro, me ayudas tanto y me has resuelto mucho, me diste las ganas, como lo has hecho siempre, me enseñas algo tuyo y haces que lo adore, porque me recuerda a ti, porque me das ganas de descubrir algo mas que no conozco, pero tiene un gran porque, te importa, asi como tu me importas a mi, resulta valioso para mi ya desde ahi, no me quedo nunca solo probando algo importante para ti, estas siempre tu, y ha sido asi desde siempre, mi luna, adoro nuestro tiempo juntos, eres la mejor parte de mi dia a dia, eres lo que espero, eres lo que quiero y deseo, todo lo que es junto se siente tierno y especial, no es la primera experiencia lo que lo hace tan unico, eres siempre tu, y me has dejado mucho mas, quise poner al menos una parte, pero en cada parte esta todo mi amor hacia ti, agradezco que hayas llegado a mi vida, y adoro los colores y las emociones que aportas a ella <3."
+  }
+];
+const LETRA_MS = 30;  // velocidad del texto (mayor = más lento)
+/* ====================== */
+
+const $ = id => document.getElementById(id);
+if (TITULO) { const i = new Image(); i.src = TITULO; i.alt = "Título"; $("titulo").append(i); }
+else $("titulo").innerHTML = "<span>Tu título aquí</span>";
+
+const colores = ["#e0782f,#4a1d52","#1f8a8a,#0b2340","#c93b5b,#2a1030","#6a9a3a,#10302a","#d9a520,#6b2410"];
+const fotos = FONDOS.map((src, k) => {
+  const d = document.createElement("div");
+  d.className = "foto";
+  d.style.backgroundImage = src ? `url("${src}")` : `linear-gradient(135deg,${colores[k % 5]})`;
+  $("fondo").append(d);
+  return d;
+});
+let actual = 0;
+fotos[0].classList.add("activa");
+setInterval(() => {
+  fotos.forEach(f => f.classList.remove("sale"));
+  fotos[actual].classList.replace("activa", "sale");
+  actual = (actual + 1) % fotos.length;
+  fotos[actual].classList.add("activa");
+}, SEGUNDOS * 1000);
+
+OPCIONES.forEach((o, k) => {
+  const a = document.createElement("a");
+  a.textContent = o.nombre;
+  a.href = "#opcion-" + (k + 1);
+  $("menu").append(a);
+});
+
+let reloj;
+let terminarAnimacion = () => {};
+const pantalla = $("pantalla"), volver = $("volver"), saltar = $("saltar");
+
+saltar.addEventListener("click", () => terminarAnimacion());
+
+function mostrar() {
+  clearTimeout(reloj);
+  terminarAnimacion = () => {};
+  const k = Number((location.hash.match(/^#opcion-(\d)$/) || [])[1]) - 1;
+  const o = OPCIONES[k];
+  pantalla.hidden = true;
+  $("menu").inert = !!o;
+  if (!o) return;
+  $("imagen").style.backgroundImage = o.imagen ? `url("${o.imagen}")` : `linear-gradient(160deg,${colores[k % 5]})`;
+  const letras = Array.from(o.texto);
+  let n = matchMedia("(prefers-reduced-motion:reduce)").matches ? letras.length : 0;
+  volver.hidden = true;
+  saltar.hidden = n >= letras.length;
+  $("texto").scrollTop = 0;
+  pantalla.hidden = false;
+
+  terminarAnimacion = () => {
+    clearTimeout(reloj);
+    n = letras.length;
+    $("visto").textContent = o.texto;
+    $("resto").textContent = "";
+    saltar.hidden = true;
+    volver.hidden = false;
+  };
+
+  (function escribir() {
+    $("visto").textContent = letras.slice(0, n).join("");
+    $("resto").textContent = letras.slice(n).join("");
+    if (n++ < letras.length) reloj = setTimeout(escribir, n === 1 ? 600 : LETRA_MS);
+    else {
+      saltar.hidden = true;
+      volver.hidden = false;
+    }
+  })();
+}
+addEventListener("hashchange", mostrar);
+addEventListener("keydown", e => { if (e.key === "Escape") location.hash = "inicio"; });
+mostrar();
+</script>
+</body>
+</html>
